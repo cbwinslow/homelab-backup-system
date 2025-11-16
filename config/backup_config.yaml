@@ -1,0 +1,29 @@
+# Homelab Backup System Configuration
+
+backup_targets:
+  - name: "workstation"
+    ip_address: "192.168.1.100"
+    username: "backup_user"
+    ssh_key_path: "~/.ssh/backup_key"
+    folders:
+      - "/home/user/Documents"
+      - "/home/user/Projects"
+    exclude_patterns:
+      - "*.tmp"
+      - "*.log"
+      - ".git/*"
+
+destination:
+  base_path: "/backups/homelab"
+  compression: true
+  encryption: true
+
+performance:
+  max_concurrent_transfers: 5
+  chunk_size: "64MB"
+  use_gpu_acceleration: false
+
+monitoring:
+  prometheus_port: 9090
+  grafana_dashboards: true
+  log_level: "INFO"

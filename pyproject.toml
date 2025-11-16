@@ -1,0 +1,233 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "homelab-backup-system"
+version = "0.1.0"
+description = "A comprehensive backup system for homelab environments with TUI, monitoring, and enterprise features"
+readme = "README.md"
+license = {text = "MIT"}
+authors = [
+    {name = "OpenCode", email = "opencode@example.com"}
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: System Administrators",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: System :: Archiving :: Backup",
+    "Topic :: System :: Monitoring",
+    "Topic :: System :: Systems Administration",
+]
+keywords = ["backup", "homelab", "sftp", "monitoring", "tui", "prometheus", "grafana"]
+requires-python = ">=3.11"
+
+dependencies = [
+    # Core dependencies
+    "pydantic>=2.5.0",
+    "pydantic-settings>=2.1.0",
+    "pyyaml>=6.0.1",
+    "paramiko>=3.4.0",
+    "asyncio-mqtt>=0.16.1",
+    
+    # TUI and Rich Display
+    "textual>=0.47.1",
+    "rich>=13.7.0",
+    "textual-components>=0.2.0",
+    
+    # Performance and Concurrency
+    "aiofiles>=23.2.1",
+    "concurrent-futures>=3.1.1",
+    "psutil>=5.9.6",
+    
+    # Monitoring and Metrics
+    "prometheus-client>=0.19.0",
+    "structlog>=23.2.0",
+    
+    # Security and Encryption
+    "cryptography>=41.0.8",
+    "passlib>=1.7.4",
+    
+    # Utilities
+    "click>=8.1.7",
+    "python-dotenv>=1.0.0",
+    "watchdog>=3.0.0",
+    "humanize>=4.9.0",
+    "tqdm>=4.66.1",
+    
+    # Date and Time
+    "python-dateutil>=2.8.2",
+    "pytz>=2023.3",
+    
+    # Network and Performance
+    "aiohttp>=3.9.1",
+    "zstandard>=0.22.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    # Testing
+    "pytest>=7.4.3",
+    "pytest-asyncio>=0.21.1",
+    "pytest-cov>=4.1.0",
+    "pytest-mock>=3.12.0",
+    "hypothesis>=6.92.1",
+    
+    # Code Quality
+    "black>=23.11.0",
+    "ruff>=0.1.6",
+    "mypy>=1.7.1",
+    "pre-commit>=3.6.0",
+    
+    # Documentation
+    "sphinx>=7.2.6",
+    "sphinx-rtd-theme>=1.3.0",
+    "myst-parser>=2.0.0",
+    
+    # Development Tools
+    "ipython>=8.17.2",
+    "jupyter>=1.0.0",
+    "python-lsp-server>=1.7.3",
+]
+
+gpu = [
+    # GPU Acceleration (optional)
+    "cupy-cuda11x>=12.3.0",
+    "numba>=0.58.1",
+]
+
+monitoring = [
+    # Additional monitoring dependencies
+    "grafana-api>=1.0.3",
+    "loki-python-handler>=0.1.0",
+]
+
+all = [
+    "homelab-backup-system[dev,gpu,monitoring]",
+]
+
+[project.urls]
+Homepage = "https://github.com/cbwinslow/homelab-backup-system"
+Documentation = "https://homelab-backup-system.readthedocs.io"
+Repository = "https://github.com/cbwinslow/homelab-backup-system"
+"Bug Tracker" = "https://github.com/cbwinslow/homelab-backup-system/issues"
+
+[project.scripts]
+homelab-backup = "homelab_backup.cli:main"
+homelab-backup-tui = "homelab_backup.tui.app:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+homelab_backup = ["config/*.yaml", "monitoring/*.yml"]
+
+# Black configuration
+[tool.black]
+line-length = 88
+target-version = ['py311']
+include = '\.pyi?$'
+extend-exclude = '''
+/(
+  # directories
+  \.eggs
+  | \.git
+  | \.hg
+  | \.mypy_cache
+  | \.tox
+  | \.venv
+  | build
+  | dist
+)/
+'''
+
+# Ruff configuration
+[tool.ruff]
+target-version = "py311"
+line-length = 88
+select = [
+    "E",  # pycodestyle errors
+    "W",  # pycodestyle warnings
+    "F",  # pyflakes
+    "I",  # isort
+    "B",  # flake8-bugbear
+    "C4", # flake8-comprehensions
+    "UP", # pyupgrade
+]
+ignore = [
+    "E501",  # line too long, handled by black
+    "B008",  # do not perform function calls in argument defaults
+    "C901",  # too complex
+]
+
+[tool.ruff.per-file-ignores]
+"__init__.py" = ["F401"]
+
+# MyPy configuration
+[tool.mypy]
+python_version = "3.11"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+check_untyped_defs = true
+disallow_untyped_decorators = true
+no_implicit_optional = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+warn_no_return = true
+warn_unreachable = true
+strict_equality = true
+
+[[tool.mypy.overrides]]
+module = [
+    "paramiko.*",
+    "textual.*",
+    "prometheus_client.*",
+    "watchdog.*",
+    "zstandard.*",
+]
+ignore_missing_imports = true
+
+# Pytest configuration
+[tool.pytest.ini_options]
+minversion = "6.0"
+addopts = "-ra -q --strict-markers --strict-config"
+testpaths = ["tests"]
+python_files = ["test_*.py", "*_test.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+markers = [
+    "slow: marks tests as slow (deselect with '-m \"not slow\"')",
+    "integration: marks tests as integration tests",
+    "unit: marks tests as unit tests",
+    "gpu: marks tests that require GPU",
+]
+
+# Coverage configuration
+[tool.coverage.run]
+source = ["src"]
+omit = [
+    "*/tests/*",
+    "*/test_*",
+    "*/__pycache__/*",
+    "*/site-packages/*",
+]
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "def __repr__",
+    "if self.debug:",
+    "if settings.DEBUG",
+    "raise AssertionError",
+    "raise NotImplementedError",
+    "if 0:",
+    "if __name__ == .__main__.:",
+    "class .*\\bProtocol\\):",
+    "@(abc\\.)?abstractmethod",
+]
